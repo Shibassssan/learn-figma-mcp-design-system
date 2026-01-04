@@ -1,36 +1,118 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Learn Figma MCP Design System
 
-## Getting Started
+Figma MCP と Storybook MCP を活用したデザインシステム構築の学習用リポジトリです。
 
-First, run the development server:
+> 🤖 **Vibe Coding**: このプロジェクトは [Cursor](https://cursor.com/) + Claude を使用した AI コーディング（Vibe Coding）で作成されました。
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 概要
+
+このプロジェクトは、Figma のデザインファイルから MCP（Model Context Protocol）を通じてデザイントークンを抽出し、Next.js + Tailwind CSS のデザインシステムとして実装する学習・サンプル用リポジトリです。
+
+## 参考記事
+
+このリポジトリは以下のブログ記事を参考に構築しました：
+
+- [Figma MCP を使用して AI コーディングエージェントにデザインシステムを提供する](https://azukiazusa.dev/blog/using-figma-mcp-to-provide-design-system-for-ai-coding-agents/) - azukiazusa.dev
+
+## アーキテクチャ
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        ローカル環境                              │
+│  ┌───────────────┐    ┌─────────────────┐    ┌──────────────┐  │
+│  │  Cursor IDE   │◄──►│  Storybook MCP  │◄──►│  Next.js App │  │
+│  │  (Claude AI)  │    │  localhost:6006 │    │  + Tailwind  │  │
+│  └───────┬───────┘    └─────────────────┘    └──────────────┘  │
+│          │                                                      │
+└──────────┼──────────────────────────────────────────────────────┘
+           │
+           ▼
+┌─────────────────────┐
+│   Figma MCP Server  │  デザイントークン抽出
+│   (外部サービス)     │  コンポーネント情報取得
+└─────────────────────┘
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### MCP 連携の流れ
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Figma MCP**: Figma のデザインファイルからカラー、タイポグラフィ等のデザイントークンを抽出
+2. **Storybook MCP**: 実装済みコンポーネントの情報を AI に提供し、一貫性のあるコード生成を支援
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 技術スタック
 
-## Learn More
+| カテゴリ               | 技術                                     |
+| ---------------------- | ---------------------------------------- |
+| フレームワーク         | Next.js 16 (App Router)                  |
+| UI                     | React 19                                 |
+| スタイリング           | Tailwind CSS 4 (CSS-first configuration) |
+| コンポーネントカタログ | Storybook 10                             |
+| MCP 連携               | Figma MCP, @storybook/addon-mcp          |
 
-To learn more about Next.js, take a look at the following resources:
+## セットアップ
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# 依存関係のインストール
+npm install
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# 開発サーバー起動
+npm run dev
 
-## Deploy on Vercel
+# Storybook 起動
+npm run storybook
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## MCP 設定
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`.cursor/mcp.json` で Figma MCP と Storybook MCP を設定しています：
+
+```json
+{
+  "mcpServers": {
+    "figma": {
+      "type": "http",
+      "url": "https://mcp.figma.com/mcp"
+    },
+    "storybook": {
+      "type": "http",
+      "url": "http://localhost:6006/mcp"
+    }
+  }
+}
+```
+
+## ディレクトリ構成
+
+```
+figma-design-system/
+├── .cursor/
+│   ├── mcp.json              # MCP 設定
+│   └── plans/
+│       └── figma-mcp-storybook-design-system.md  # 構築プラン
+├── .storybook/
+│   ├── main.ts               # Storybook 設定
+│   └── preview.ts
+├── src/
+│   ├── app/
+│   │   ├── globals.css       # デザイントークン（Tailwind CSS v4）
+│   │   ├── layout.tsx        # 共通レイアウト
+│   │   ├── page.tsx          # トップページ
+│   │   └── about/
+│   │       └── page.tsx      # About ページ
+│   └── components/
+│       ├── Avatar/
+│       ├── Button/
+│       ├── Card/
+│       ├── Footer/
+│       └── Header/
+└── package.json
+```
+
+## 参考リンク
+
+- [Figma MCP Server Documentation](https://www.figma.com/developers/mcp)
+- [Storybook MCP Addon](https://storybook.js.org/docs/sharing/mcp)
+- [Tailwind CSS v4 CSS-first Configuration](https://tailwindcss.com/docs/configuration)
+
+## ライセンス
+
+MIT
